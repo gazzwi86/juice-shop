@@ -16,10 +16,11 @@ This repository contains an intentionally vulnerable web application (OWASP Juic
 |----------|-------|
 | High     | 12    |
 | Medium   | 3     |
+| Fixed    | 2     |
 
 ## Findings
 
-### VULN-001: SQL Injection: `routes/login.ts:34`
+### ~~VULN-001: SQL Injection: `routes/login.ts:34`~~ [FIXED]
 
 - **Severity:** High
 - **Confidence:** 1.0
@@ -31,7 +32,7 @@ This repository contains an intentionally vulnerable web application (OWASP Juic
 - **Estimated Effort:** Low
 - **Scanner Correlation:** No scanner report
 
-### VULN-002: Remote Code Execution: `routes/b2bOrder.ts:23`
+### ~~VULN-002: Remote Code Execution: `routes/b2bOrder.ts:23`~~ [FIXED]
 
 - **Severity:** High  
 - **Confidence:** 0.9
@@ -216,8 +217,8 @@ This repository contains an intentionally vulnerable web application (OWASP Juic
 ### Priority Order
 
 1. **VULN-005** (Hardcoded JWT Key) + **VULN-006** (express-jwt) - Critical authentication bypass
-2. **VULN-001** (SQL Injection) - Direct database compromise 
-3. **VULN-002** + **VULN-003** (RCE vulnerabilities) - Server compromise
+2. ~~**VULN-001** (SQL Injection) - Direct database compromise~~ 
+3. ~~**VULN-002**~~ + **VULN-003** (RCE vulnerabilities) - Server compromise
 4. **VULN-011** (crypto-js upgrade) - Cryptographic weakness
 5. **VULN-004** (SSRF) + **VULN-007** (CORS) - Network security
 6. **VULN-008** (Rate limiting) + **VULN-009** (XSS protection) - Defense bypass

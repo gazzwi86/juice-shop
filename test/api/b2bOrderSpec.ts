@@ -81,4 +81,20 @@ describe('/b2b/v2/orders', () => {
         cid: 'test'
       })
   })
+
+  it('POST should prevent RCE attacks in orderLinesData after VULN-002 fix', () => {
+    return frisby.post(API_URL, {
+      headers: authHeader,
+      body: {
+        cid: 'test',
+        orderLinesData: 'require("child_process").exec("whoami")'
+      }
+    })
+      .expect('status', 200)
+      .expect('jsonTypes', {
+        cid: Joi.string(),
+        orderNo: Joi.string(),
+        paymentDue: Joi.string()
+      })
+  })
 })

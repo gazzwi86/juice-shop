@@ -234,6 +234,17 @@ describe('/rest/user/login', () => {
     })
       .expect('status', 401)
   })
+
+  it('POST login should prevent SQL injection after VULN-001 fix', () => {
+    return frisby.post(REST_URL + '/user/login', {
+      headers: jsonHeader,
+      body: {
+        email: '\' OR 1=1; DROP TABLE Users; --',
+        password: 'any_password'
+      }
+    })
+      .expect('status', 401)
+  })
 })
 
 describe('/rest/saveLoginIp', () => {

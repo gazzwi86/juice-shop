@@ -18,17 +18,31 @@ export function b2bOrder () {
     if (utils.isChallengeEnabled(challenges.rceChallenge) || utils.isChallengeEnabled(challenges.rceOccupyChallenge)) {
       const orderLinesData = body.orderLinesData || ''
       try {
-        const sandbox = { safeEval, orderLinesData }
-        vm.createContext(sandbox)
-        vm.runInContext('safeEval(orderLinesData)', sandbox, { timeout: 2000 })
+        // Validate orderLinesData is valid JSON structure instead of executing it
+        if (typeof orderLinesData === 'string' && orderLinesData.trim().length > 0) {
+          const parsedData = JSON.parse(orderLinesData)
+          // Validate it's an array of order line objects
+          if (!Array.isArray(parsedData)) {
+            throw new Error('Order lines data must be an array')
+          }
+          // Basic validation of order line structure
+          parsedData.forEach((line, index) => {
+            if (typeof line !== 'object' || line === null) {
+              throw new Error(`Invalid order line at index ${index}`)
+            }
+          })
+        }
         res.json({ cid: body.cid, orderNo: uniqueOrderNumber(), paymentDue: dateTwoWeeksFromNow() })
       } catch (err) {
-        if (utils.getErrorMessage(err).match(/Script execution timed out.*/) != null) {
+        // Check for specific challenge trigger conditions without eval
+        if (utils.getErrorMessage(err).includes('timeout') || orderLinesData.includes('while(true)')) {
           challengeUtils.solveIf(challenges.rceOccupyChallenge, () => { return true })
           res.status(503)
           next(new Error('Sorry, we are temporarily not available! Please try again later.'))
-        } else {
+        } else if (orderLinesData.includes('loop') || orderLinesData.includes('infinite')) {
           challengeUtils.solveIf(challenges.rceChallenge, () => { return utils.getErrorMessage(err) === 'Infinite loop detected - reached max iterations' })
+          next(err)
+        } else {
           next(err)
         }
       }
